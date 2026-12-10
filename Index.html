@@ -1,1 +1,1303 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>IFM - Smart Raw Material & Efficiency System</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Orbitron & Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Orbitron', 'sans-serif'],
+                    },
+                    colors: {
+                        cyber: {
+                            bg: '#060B19',
+                            card: '#0F172A',
+                            border: '#1E293B',
+                            cyan: '#06B6D4',
+                            blue: '#3B82F6',
+                            emerald: '#10B981',
+                            amber: '#F59E0B',
+                            rose: '#F43F5E'
+                        }
+                    },
+                    boxShadow: {
+                        'neon-cyan': '0 0 15px rgba(6, 182, 212, 0.35)',
+                        'neon-blue': '0 0 15px rgba(59, 130, 246, 0.35)',
+                        'neon-emerald': '0 0 15px rgba(16, 185, 129, 0.35)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #060B19;
+            color: #F8FAFC;
+            -webkit-tap-highlight-color: transparent;
+            background-image: 
+                radial-gradient(circle at 15% 15%, rgba(6, 182, 212, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 85% 85%, rgba(59, 130, 246, 0.08) 0%, transparent 40%);
+        }
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.75);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(56, 189, 248, 0.15);
+        }
+        .glass-input {
+            background: rgba(6, 11, 25, 0.8);
+            border: 1px solid rgba(56, 189, 248, 0.25);
+            transition: all 0.2s ease;
+        }
+        .glass-input:focus {
+            outline: none;
+            border-color: #06B6D4;
+            box-shadow: 0 0 12px rgba(6, 182, 212, 0.3);
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 4px; height: 4px; }
+        ::-webkit-scrollbar-track { background: #060B19; }
+        ::-webkit-scrollbar-thumb { background: #1E293B; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #06B6D4; }
+        
+        /* Number input arrows hide */
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+    </style>
+</head>
+<body class="min-h-screen pb-24 font-sans antialiased selection:bg-cyan-500 selection:text-white">
 
+    <!-- Top Futuristic Header -->
+    <header class="sticky top-0 z-40 glass-panel border-b border-cyan-500/20 px-4 py-3">
+        <div class="max-w-md mx-auto flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center shadow-neon-cyan">
+                    <span class="font-display font-black text-white text-sm tracking-wider">IFM</span>
+                </div>
+                <div>
+                    <h1 class="font-display font-bold text-sm tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-400">
+                        PT. INDOFOOD FORTUNA MAKMUR
+                    </h1>
+                    <p class="text-[11px] text-slate-400 flex items-center gap-1">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        Smart RM & FG Efficiency OS
+                    </p>
+                </div>
+            </div>
+            <button onclick="resetCurrentForm()" title="Reset Form" class="p-2 rounded-xl bg-slate-800/80 border border-slate-700 text-slate-300 hover:text-cyan-400 hover:border-cyan-500/50 transition">
+                <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Container (Mobile First Max-W-MD) -->
+    <main class="max-w-md mx-auto px-4 pt-4 space-y-4">
+
+        <!-- Tab Navigation -->
+        <div class="grid grid-cols-2 gap-2 p-1 rounded-2xl glass-panel border border-slate-800">
+            <button id="tab-calc" onclick="switchTab('calc')" class="py-2.5 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 transition-all bg-gradient-to-r from-cyan-500/20 to-blue-500/20 text-cyan-300 border border-cyan-500/40 shadow-neon-cyan">
+                <i data-lucide="calculator" class="w-4 h-4"></i>
+                Kalkulasi Produksi
+            </button>
+            <button id="tab-history" onclick="switchTab('history')" class="py-2.5 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 transition-all text-slate-400 hover:text-slate-200">
+                <i data-lucide="database" class="w-4 h-4"></i>
+                Riwayat & Rekap
+                <span id="history-badge" class="px-1.5 py-0.5 text-[10px] rounded-full bg-cyan-500/20 text-cyan-300">0</span>
+            </button>
+        </div>
+
+        <!-- ==================== VIEW 1: CALCULATOR ==================== -->
+        <div id="view-calc" class="space-y-4">
+
+            <!-- Step 1: Tipe & Varian Produk -->
+            <section class="glass-panel rounded-2xl p-4 space-y-4">
+                <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                    <h2 class="text-xs font-display font-bold uppercase tracking-wider text-cyan-400 flex items-center gap-2">
+                        <i data-lucide="layers" class="w-4 h-4"></i>
+                        1. Spesifikasi Produk
+                    </h2>
+                    <span id="badge-formula-status" class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
+                        Standar Aktif
+                    </span>
+                </div>
+
+                <!-- Tipe Produk Selector (Flat vs Crinkle) -->
+                <div>
+                    <label class="block text-[11px] text-slate-400 mb-1.5 font-medium">Tipe Potongan Kentang</label>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <button type="button" id="btn-type-flat" onclick="selectType('flat')" class="py-3 px-3 rounded-xl border text-xs font-bold tracking-wide transition-all flex items-center justify-center gap-2 bg-cyan-500/20 border-cyan-400 text-cyan-300 shadow-neon-cyan">
+                            <i data-lucide="minus" class="w-4 h-4"></i>
+                            TIPE FLAT
+                        </button>
+                        <button type="button" id="btn-type-crinkle" onclick="selectType('crinkle')" class="py-3 px-3 rounded-xl border border-slate-700/80 bg-slate-900/60 text-slate-400 text-xs font-bold tracking-wide transition-all flex items-center justify-center gap-2 hover:border-slate-600">
+                            <i data-lucide="activity" class="w-4 h-4"></i>
+                            TIPE CRINKLE
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Varian Rasa Selector -->
+                <div>
+                    <label class="block text-[11px] text-slate-400 mb-1.5 font-medium">Varian Rasa</label>
+                    <div id="variant-container" class="grid grid-cols-2 gap-2">
+                        <!-- Rendered dynamically -->
+                    </div>
+                </div>
+
+                <!-- Komposisi Kentang (Lokal / Import / Mix) -->
+                <div>
+                    <div class="flex justify-between items-center mb-1.5">
+                        <label class="text-[11px] text-slate-400 font-medium">Jenis Bahan Kentang</label>
+                        <span id="potato-mix-label" class="text-[11px] font-semibold text-cyan-400">100% Lokal</span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2 mb-2">
+                        <button type="button" onclick="setPotatoMode('lokal')" id="btn-pot-lokal" class="py-2 rounded-xl text-xs font-semibold border border-cyan-500/50 bg-cyan-500/20 text-cyan-300 transition">
+                            Lokal
+                        </button>
+                        <button type="button" onclick="setPotatoMode('import')" id="btn-pot-import" class="py-2 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-900/60 text-slate-400 transition">
+                            Import
+                        </button>
+                        <button type="button" onclick="setPotatoMode('mix')" id="btn-pot-mix" class="py-2 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-900/60 text-slate-400 transition">
+                            Mix (%)
+                        </button>
+                    </div>
+                    
+                    <!-- Slider khusus Mix Kentang -->
+                    <div id="potato-mix-slider-box" class="hidden p-3 rounded-xl bg-slate-900/90 border border-slate-800 space-y-2">
+                        <div class="flex justify-between text-[11px]">
+                            <span class="text-amber-400 font-medium">Lokal: <b id="mix-lokal-val">50</b>%</span>
+                            <span class="text-blue-400 font-medium">Import: <b id="mix-import-val">50</b>%</span>
+                        </div>
+                        <input type="range" id="potato-mix-range" min="0" max="100" value="50" oninput="updatePotatoMix(this.value)" class="w-full accent-cyan-400 cursor-pointer h-1.5 bg-slate-700 rounded-lg">
+                    </div>
+                </div>
+            </section>
+
+            <!-- Step 2: Variasi Gramasi & Hasil Finish Good (Karton) -->
+            <section class="glass-panel rounded-2xl p-4 space-y-3">
+                <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                    <h2 class="text-xs font-display font-bold uppercase tracking-wider text-cyan-400 flex items-center gap-2">
+                        <i data-lucide="package-plus" class="w-4 h-4"></i>
+                        2. Variasi Gramasi & Output Karton
+                    </h2>
+                    <button type="button" onclick="addGrammageRow()" class="text-[11px] px-2.5 py-1 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 hover:bg-cyan-500/30 flex items-center gap-1 font-medium transition">
+                        <i data-lucide="plus" class="w-3.5 h-3.5"></i> Tambah Gramasi
+                    </button>
+                </div>
+
+                <p class="text-[11px] text-slate-400">
+                    Masukkan hasil karton per gramasi. Anda dapat menambah beberapa variasi ukuran gramasi dalam satu sesi produksi.
+                </p>
+
+                <!-- Dynamic Rows for Grammage & Carton -->
+                <div id="grammage-rows" class="space-y-2.5">
+                    <!-- Rows injected via JS -->
+                </div>
+
+                <!-- Summary Total Karton -->
+                <div class="pt-2 border-t border-slate-800/80 flex justify-between items-center text-xs">
+                    <span class="text-slate-400">Total Output Finish Good:</span>
+                    <span class="font-display font-bold text-sm text-white"><span id="total-cartons-display" class="text-cyan-400">0</span> Karton</span>
+                </div>
+            </section>
+
+            <!-- Step 3: Hasil Perhitungan Standar (Teoritis) -->
+            <section class="glass-panel rounded-2xl p-4 space-y-3 border-cyan-500/30">
+                <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                    <h2 class="text-xs font-display font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-2">
+                        <i data-lucide="cpu" class="w-4 h-4"></i>
+                        3. Standar Kebutuhan Bahan (Teoritis)
+                    </h2>
+                    <span class="text-[10px] text-slate-400">Auto-Calculate</span>
+                </div>
+
+                <!-- 3 Main Cards: Bumbu, Minyak, Kentang -->
+                <div class="grid grid-cols-1 gap-2.5">
+                    <!-- Standar Bumbu -->
+                    <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-between">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-8 h-8 rounded-lg bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400">
+                                <i data-lucide="sparkles" class="w-4 h-4"></i>
+                            </div>
+                            <div>
+                                <div class="text-xs font-semibold text-slate-200">Standar Bumbu</div>
+                                <div id="std-bumbu-note" class="text-[10px] text-slate-400">Akumulasi semua gramasi</div>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <div id="std-bumbu-val" class="font-display font-bold text-base text-amber-400">0.000 <span class="text-[10px] font-sans font-normal text-slate-400">kg</span></div>
+                        </div>
+                    </div>
+
+                    <!-- Standar Minyak -->
+                    <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-between">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-8 h-8 rounded-lg bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-cyan-400">
+                                <i data-lucide="droplets" class="w-4 h-4"></i>
+                            </div>
+                            <div>
+                                <div class="text-xs font-semibold text-slate-200">Standar Minyak Goreng</div>
+                                <div id="std-minyak-note" class="text-[10px] text-slate-400">Akumulasi semua gramasi</div>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <div id="std-minyak-val" class="font-display font-bold text-base text-cyan-400">0.000 <span class="text-[10px] font-sans font-normal text-slate-400">kg</span></div>
+                        </div>
+                    </div>
+
+                    <!-- Standar Kentang -->
+                    <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-between">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-8 h-8 rounded-lg bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+                                <i data-lucide="sprout" class="w-4 h-4"></i>
+                            </div>
+                            <div>
+                                <div class="text-xs font-semibold text-slate-200">Standar Kentang</div>
+                                <div id="std-kentang-detail" class="text-[10px] text-slate-400">Lokal: 0 kg | Import: 0 kg</div>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <div id="std-kentang-val" class="font-display font-bold text-base text-emerald-400">0.000 <span class="text-[10px] font-sans font-normal text-slate-400">kg</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Rincian Per Gramasi Accordion/Box -->
+                <div id="breakdown-box" class="hidden pt-2 border-t border-slate-800/80 space-y-1.5">
+                    <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Rincian Per Item Gramasi:</div>
+                    <div id="breakdown-list" class="space-y-1 text-[11px]"></div>
+                </div>
+            </section>
+
+            <!-- Step 4: Input Pemakaian Aktual & Analisa Efisiensi (Boros / Hemat) -->
+            <section class="glass-panel rounded-2xl p-4 space-y-4">
+                <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                    <h2 class="text-xs font-display font-bold uppercase tracking-wider text-cyan-400 flex items-center gap-2">
+                        <i data-lucide="gauge" class="w-4 h-4"></i>
+                        4. Aktual Lapangan & Analisa Efisiensi
+                    </h2>
+                    <span class="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-300">Loop 1 & Loop 2</span>
+                </div>
+
+                <!-- Bumbu Loop 1 & Loop 2 -->
+                <div class="p-3 rounded-xl bg-slate-900/70 border border-slate-800 space-y-2.5">
+                    <div class="flex justify-between items-center">
+                        <span class="text-xs font-semibold text-amber-400 flex items-center gap-1.5">
+                            <i data-lucide="git-merge" class="w-3.5 h-3.5"></i> Pemakaian Aktual Bumbu (kg)
+                        </span>
+                        <span class="text-[11px] text-slate-300">Total: <b id="act-bumbu-total" class="text-amber-400">0.000</b> kg</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-[10px] text-slate-400 mb-1">Mesin Loop 1 (kg)</label>
+                            <input type="number" step="any" id="act-bumbu-loop1" oninput="calculateAll()" placeholder="0.00" class="w-full glass-input rounded-xl px-3 py-2 text-xs text-white font-medium">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-slate-400 mb-1">Mesin Loop 2 (kg)</label>
+                            <input type="number" step="any" id="act-bumbu-loop2" oninput="calculateAll()" placeholder="0.00" class="w-full glass-input rounded-xl px-3 py-2 text-xs text-white font-medium">
+                        </div>
+                    </div>
+                    <!-- Status Efisiensi Bumbu -->
+                    <div id="eff-bumbu-box" class="flex items-center justify-between pt-1.5 border-t border-slate-800/80 text-[11px]">
+                        <span class="text-slate-400">Selisih Bumbu:</span>
+                        <span id="eff-bumbu-badge" class="font-semibold text-slate-400">Menunggu input aktual...</span>
+                    </div>
+                </div>
+
+                <!-- Aktual Minyak & Kentang -->
+                <div class="grid grid-cols-2 gap-2.5">
+                    <!-- Aktual Minyak -->
+                    <div class="p-3 rounded-xl bg-slate-900/70 border border-slate-800 space-y-2">
+                        <label class="block text-[11px] font-semibold text-cyan-400">Aktual Minyak (kg)</label>
+                        <input type="number" step="any" id="act-minyak" oninput="calculateAll()" placeholder="0.00" class="w-full glass-input rounded-xl px-3 py-2 text-xs text-white font-medium">
+                        <div id="eff-minyak-badge" class="text-[10px] font-medium text-slate-400 leading-tight">
+                            Selisih: -
+                        </div>
+                    </div>
+
+                    <!-- Aktual Kentang -->
+                    <div class="p-3 rounded-xl bg-slate-900/70 border border-slate-800 space-y-2">
+                        <label class="block text-[11px] font-semibold text-emerald-400">Aktual Kentang (kg)</label>
+                        <input type="number" step="any" id="act-kentang" oninput="calculateAll()" placeholder="0.00" class="w-full glass-input rounded-xl px-3 py-2 text-xs text-white font-medium">
+                        <div id="eff-kentang-badge" class="text-[10px] font-medium text-slate-400 leading-tight">
+                            Selisih: -
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Catatan / Shift Info -->
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block text-[10px] text-slate-400 mb-1">Shift / Line Produksi</label>
+                        <input type="text" id="prod-shift" placeholder="Contoh: Shift 1 / Line A" class="w-full glass-input rounded-xl px-3 py-2 text-xs text-white">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] text-slate-400 mb-1">Operator / PIC</label>
+                        <input type="text" id="prod-pic" placeholder="Nama Operator" class="w-full glass-input rounded-xl px-3 py-2 text-xs text-white">
+                    </div>
+                </div>
+
+                <!-- Action Buttons: Simpan & Share WA -->
+                <div class="grid grid-cols-2 gap-2.5 pt-2">
+                    <button type="button" onclick="saveCalculation()" class="py-3 px-4 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-semibold text-xs flex items-center justify-center gap-2 shadow-neon-cyan transition active:scale-95">
+                        <i data-lucide="save" class="w-4 h-4"></i>
+                        Simpan Data
+                    </button>
+                    <button type="button" onclick="shareCurrentToWA()" class="py-3 px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-semibold text-xs flex items-center justify-center gap-2 shadow-neon-emerald transition active:scale-95">
+                        <i data-lucide="share-2" class="w-4 h-4"></i>
+                        Share WhatsApp
+                    </button>
+                </div>
+            </section>
+
+        </div>
+
+        <!-- ==================== VIEW 2: HISTORY & REKAP ==================== -->
+        <div id="view-history" class="hidden space-y-4">
+            
+            <!-- Rekap Total Akumulasi -->
+            <section class="glass-panel rounded-2xl p-4 space-y-3 border-cyan-500/30">
+                <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                    <h2 class="text-xs font-display font-bold uppercase tracking-wider text-cyan-400 flex items-center gap-2">
+                        <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+                        Akumulasi Data Tersimpan
+                    </h2>
+                    <button onclick="clearAllHistory()" class="text-[10px] text-rose-400 hover:text-rose-300 flex items-center gap-1">
+                        <i data-lucide="trash-2" class="w-3 h-3"></i> Hapus Semua
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2 text-xs">
+                    <div class="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800">
+                        <div class="text-[10px] text-slate-400">Total Karton</div>
+                        <div id="recap-cartons" class="font-display font-bold text-sm text-white mt-0.5">0 Ktn</div>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800">
+                        <div class="text-[10px] text-slate-400">Efisiensi Bumbu</div>
+                        <div id="recap-bumbu-diff" class="font-display font-bold text-sm text-amber-400 mt-0.5">0.00 kg</div>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800">
+                        <div class="text-[10px] text-slate-400">Efisiensi Minyak</div>
+                        <div id="recap-minyak-diff" class="font-display font-bold text-sm text-cyan-400 mt-0.5">0.00 kg</div>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800">
+                        <div class="text-[10px] text-slate-400">Efisiensi Kentang</div>
+                        <div id="recap-kentang-diff" class="font-display font-bold text-sm text-emerald-400 mt-0.5">0.00 kg</div>
+                    </div>
+                </div>
+
+                <button type="button" onclick="shareRecapToWA()" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600/20 border border-emerald-500/50 hover:bg-emerald-600/30 text-emerald-300 font-semibold text-xs flex items-center justify-center gap-2 transition">
+                    <i data-lucide="send" class="w-3.5 h-3.5"></i>
+                    Kirim Rekap Gabungan ke WhatsApp
+                </button>
+            </section>
+
+            <!-- List History Cards -->
+            <div id="history-list" class="space-y-3">
+                <!-- Rendered via JS -->
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- Custom Toast Notification (No alert() used) -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform translate-y-4">
+        <div class="glass-panel border-cyan-400/50 px-4 py-2.5 rounded-full shadow-neon-cyan flex items-center gap-2 text-xs font-medium text-white">
+            <i id="toast-icon" data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+            <span id="toast-msg">Berhasil disimpan!</span>
+        </div>
+    </div>
+
+    <!-- Custom Confirmation Modal (No confirm() used) -->
+    <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+        <div class="glass-panel border-slate-700 rounded-2xl max-w-xs w-full p-5 space-y-4 text-center">
+            <div class="w-12 h-12 rounded-full bg-rose-500/20 border border-rose-500/40 text-rose-400 flex items-center justify-center mx-auto">
+                <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+            </div>
+            <div>
+                <h3 class="font-display font-bold text-sm text-white">Konfirmasi Hapus</h3>
+                <p id="confirm-text" class="text-xs text-slate-400 mt-1">Apakah Anda yakin ingin menghapus data ini?</p>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+                <button onclick="closeConfirmModal()" class="py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-semibold">Batal</button>
+                <button id="confirm-yes-btn" class="py-2 rounded-xl bg-rose-600 text-white text-xs font-semibold">Ya, Hapus</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. DATABASE STANDAR RUMUS IFM (PT. INDOFOOD FORTUNA MAKMUR)
+        // =========================================================================
+        const IFM_STANDARDS = {
+            flat: {
+                name: "FLAT",
+                variants: {
+                    NOS: {
+                        code: "NOS",
+                        name: "Rumput Laut (NOS)",
+                        grammages: [14, 18.5, 35, 65, 115, 168],
+                        bumbu: {
+                            14: 0.05495333,
+                            18.5: 0.07621720,
+                            35: 0.09159000,
+                            65: 0.13266583,
+                            115: 0.13542057,
+                            168: 0.13188875
+                        },
+                        minyak: {
+                            14: 0.301917,
+                            18.5: 0.398961714,
+                            35: 0.503196,
+                            65: 0.7332275,
+                            115: 0.74401,
+                            168: 0.72460125
+                        },
+                        kentang_lokal: {
+                            14: 3.1282992,
+                            18.5: 4.1338235,
+                            35: 5.213832,
+                            65: 7.2018,
+                            115: 7.7090222,
+                            168: 7.5289686
+                        },
+                        kentang_import: {
+                            14: 2.8135765,
+                            18.5: 3.7179405,
+                            35: 4.6892937,
+                            65: 6.4401,
+                            115: 6.9334568,
+                            168: 6.71095
+                        }
+                    },
+                    AYB: {
+                        code: "AYB",
+                        name: "Ayam Bawang (AYB)",
+                        grammages: [65],
+                        bumbu: {
+                            65: 0.1477820
+                        },
+                        minyak: {
+                            65: 0.72509486
+                        },
+                        kentang_lokal: {
+                            65: 7.201717
+                        },
+                        kentang_import: {
+                            // Menggunakan rasio proporsional standar Flat 65g jika import dipilih
+                            65: 6.440026
+                        }
+                    }
+                }
+            },
+            crinkle: {
+                name: "CRINKLE",
+                variants: {
+                    BEB: {
+                        code: "BEB",
+                        name: "Sapi Panggang (BEB)",
+                        grammages: [15, 19.5, 35, 65, 115, 168],
+                        bumbu: {
+                            15: 0.07050700,
+                            19.5: 0.09165900,
+                            35: 0.10967750,
+                            65: 0.15276500,
+                            115: 0.16216706,
+                            168: 0.15793571
+                        },
+                        minyak: {
+                            15: 0.3063482,
+                            19.5: 0.3982525,
+                            35: 0.476542,
+                            65: 0.66069625,
+                            115: 0.701342867,
+                            168: 0.68622
+                        },
+                        kentang_lokal: {
+                            15: 3.3915854,
+                            19.5: 4.499615,
+                            35: 5.2758,
+                            65: 7.34843685,
+                            115: 7.800647273,
+                            168: 7.590706
+                        },
+                        kentang_import: {
+                            15: 3.0418464,
+                            19.5: 3.941038,
+                            35: 4.7317625,
+                            65: 6.5167344,
+                            115: 6.972607059,
+                            168: 6.81374
+                        }
+                    },
+                    SPC: {
+                        code: "SPC",
+                        name: "Ayam Bumbu (SPC)",
+                        grammages: [15, 35, 65, 68],
+                        bumbu: {
+                            15: 0.05980000, // Estimasi proporsional jika 15g dipilih
+                            35: 0.09158947,
+                            65: 0.12757023,
+                            68: 0.12757023
+                        },
+                        minyak: {
+                            15: 0.29494,
+                            35: 0.4809952,
+                            65: 0.66853033,
+                            68: 0.66853033
+                        },
+                        kentang_lokal: {
+                            15: 3.3915854,
+                            35: 5.2758,
+                            65: 7.4514,
+                            68: 7.4514
+                        },
+                        kentang_import: {
+                            15: 3.0418464,
+                            35: 4.7317625,
+                            65: 6.6080,
+                            68: 6.6080
+                        }
+                    },
+                    FRN: {
+                        code: "FRN",
+                        name: "Indomie Goreng (FRN)",
+                        grammages: [65, 68],
+                        bumbu: {
+                            65: 0.15276500,
+                            68: 0.15276500
+                        },
+                        minyak: {
+                            65: 0.66069547,
+                            68: 0.6911892
+                        },
+                        kentang_lokal: {
+                            65: 6.5166,
+                            68: 6.8173
+                        },
+                        kentang_import: {
+                            65: 5.7790,
+                            68: 6.0457
+                        }
+                    }
+                }
+            }
+        };
+
+        // =========================================================================
+        // 2. APPLICATION STATE
+        // =========================================================================
+        let state = {
+            type: 'flat',
+            variant: 'NOS',
+            potatoMode: 'lokal', // 'lokal', 'import', 'mix'
+            potatoLokalPct: 100, // 0 - 100
+            rows: [
+                { id: Date.now(), gram: 14, cartons: '' }
+            ],
+            history: []
+        };
+
+        // =========================================================================
+        // 3. INITIALIZATION & UI RENDERING
+        // =========================================================================
+        window.onload = function() {
+            lucide.createIcons();
+            loadHistoryFromStorage();
+            selectType('flat');
+        };
+
+        function switchTab(tab) {
+            const viewCalc = document.getElementById('view-calc');
+            const viewHist = document.getElementById('view-history');
+            const tabCalc = document.getElementById('tab-calc');
+            const tabHist = document.getElementById('tab-history');
+
+            if (tab === 'calc') {
+                viewCalc.classList.remove('hidden');
+                viewHist.classList.add('hidden');
+                tabCalc.className = "py-2.5 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 transition-all bg-gradient-to-r from-cyan-500/20 to-blue-500/20 text-cyan-300 border border-cyan-500/40 shadow-neon-cyan";
+                tabHist.className = "py-2.5 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 transition-all text-slate-400 hover:text-slate-200";
+            } else {
+                viewCalc.classList.add('hidden');
+                viewHist.classList.remove('hidden');
+                tabHist.className = "py-2.5 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 transition-all bg-gradient-to-r from-cyan-500/20 to-blue-500/20 text-cyan-300 border border-cyan-500/40 shadow-neon-cyan";
+                tabCalc.className = "py-2.5 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 transition-all text-slate-400 hover:text-slate-200";
+                renderHistory();
+            }
+        }
+
+        function selectType(type) {
+            state.type = type;
+            const btnFlat = document.getElementById('btn-type-flat');
+            const btnCrinkle = document.getElementById('btn-type-crinkle');
+
+            if (type === 'flat') {
+                btnFlat.className = "py-3 px-3 rounded-xl border text-xs font-bold tracking-wide transition-all flex items-center justify-center gap-2 bg-cyan-500/20 border-cyan-400 text-cyan-300 shadow-neon-cyan";
+                btnCrinkle.className = "py-3 px-3 rounded-xl border border-slate-700/80 bg-slate-900/60 text-slate-400 text-xs font-bold tracking-wide transition-all flex items-center justify-center gap-2 hover:border-slate-600";
+            } else {
+                btnCrinkle.className = "py-3 px-3 rounded-xl border text-xs font-bold tracking-wide transition-all flex items-center justify-center gap-2 bg-cyan-500/20 border-cyan-400 text-cyan-300 shadow-neon-cyan";
+                btnFlat.className = "py-3 px-3 rounded-xl border border-slate-700/80 bg-slate-900/60 text-slate-400 text-xs font-bold tracking-wide transition-all flex items-center justify-center gap-2 hover:border-slate-600";
+            }
+
+            // Render variants for selected type
+            const variants = IFM_STANDARDS[type].variants;
+            const variantKeys = Object.keys(variants);
+            state.variant = variantKeys[0];
+
+            renderVariantButtons();
+            resetRowsForCurrentVariant();
+            calculateAll();
+        }
+
+        function renderVariantButtons() {
+            const container = document.getElementById('variant-container');
+            const variants = IFM_STANDARDS[state.type].variants;
+            container.innerHTML = '';
+
+            Object.keys(variants).forEach(key => {
+                const v = variants[key];
+                const isSelected = state.variant === key;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.onclick = () => selectVariant(key);
+                btn.className = isSelected
+                    ? "p-2.5 rounded-xl border border-cyan-400 bg-cyan-500/15 text-left transition-all shadow-neon-cyan"
+                    : "p-2.5 rounded-xl border border-slate-800 bg-slate-900/60 text-left hover:border-slate-700 transition-all";
+                
+                btn.innerHTML = `
+                    <div class="text-xs font-display font-bold ${isSelected ? 'text-cyan-300' : 'text-slate-300'}">${v.code}</div>
+                    <div class="text-[10px] ${isSelected ? 'text-cyan-100/80' : 'text-slate-500'} truncate">${v.name.replace(` (${v.code})`, '')}</div>
+                `;
+                container.appendChild(btn);
+            });
+        }
+
+        function selectVariant(variantCode) {
+            state.variant = variantCode;
+            renderVariantButtons();
+            resetRowsForCurrentVariant();
+            calculateAll();
+        }
+
+        function setPotatoMode(mode) {
+            state.potatoMode = mode;
+            const modes = ['lokal', 'import', 'mix'];
+            modes.forEach(m => {
+                const btn = document.getElementById(`btn-pot-${m}`);
+                if (m === mode) {
+                    btn.className = "py-2 rounded-xl text-xs font-semibold border border-cyan-500/50 bg-cyan-500/20 text-cyan-300 transition";
+                } else {
+                    btn.className = "py-2 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-900/60 text-slate-400 transition";
+                }
+            });
+
+            const sliderBox = document.getElementById('potato-mix-slider-box');
+            const label = document.getElementById('potato-mix-label');
+
+            if (mode === 'lokal') {
+                state.potatoLokalPct = 100;
+                sliderBox.classList.add('hidden');
+                label.textContent = "100% Lokal";
+            } else if (mode === 'import') {
+                state.potatoLokalPct = 0;
+                sliderBox.classList.add('hidden');
+                label.textContent = "100% Import";
+            } else {
+                sliderBox.classList.remove('hidden');
+                const val = document.getElementById('potato-mix-range').value;
+                updatePotatoMix(val);
+            }
+            calculateAll();
+        }
+
+        function updatePotatoMix(val) {
+            state.potatoLokalPct = parseInt(val);
+            const imp = 100 - state.potatoLokalPct;
+            document.getElementById('mix-lokal-val').textContent = state.potatoLokalPct;
+            document.getElementById('mix-import-val').textContent = imp;
+            document.getElementById('potato-mix-label').textContent = `Mix: ${state.potatoLokalPct}% Lokal / ${imp}% Import`;
+            calculateAll();
+        }
+
+        // =========================================================================
+        // 4. DYNAMIC GRAMMAGE ROWS MANAGEMENT
+        // =========================================================================
+        function resetRowsForCurrentVariant() {
+            const availableGrams = IFM_STANDARDS[state.type].variants[state.variant].grammages;
+            state.rows = [
+                { id: Date.now(), gram: availableGrams[0], cartons: '' }
+            ];
+            renderGrammageRows();
+        }
+
+        function addGrammageRow() {
+            const availableGrams = IFM_STANDARDS[state.type].variants[state.variant].grammages;
+            // Pick next available gram if possible
+            const usedGrams = state.rows.map(r => r.gram);
+            const nextGram = availableGrams.find(g => !usedGrams.includes(g)) || availableGrams[0];
+            
+            state.rows.push({
+                id: Date.now() + Math.random(),
+                gram: nextGram,
+                cartons: ''
+            });
+            renderGrammageRows();
+            calculateAll();
+        }
+
+        function removeGrammageRow(id) {
+            if (state.rows.length <= 1) {
+                showToast("Minimal harus ada 1 baris gramasi!", "amber");
+                return;
+            }
+            state.rows = state.rows.filter(r => r.id !== id);
+            renderGrammageRows();
+            calculateAll();
+        }
+
+        function updateRowData(id, field, value) {
+            const row = state.rows.find(r => r.id === id);
+            if (row) {
+                if (field === 'gram') row.gram = parseFloat(value);
+                if (field === 'cartons') row.cartons = value === '' ? '' : parseFloat(value);
+                calculateAll();
+            }
+        }
+
+        function renderGrammageRows() {
+            const container = document.getElementById('grammage-rows');
+            const availableGrams = IFM_STANDARDS[state.type].variants[state.variant].grammages;
+            container.innerHTML = '';
+
+            state.rows.forEach((row, index) => {
+                const div = document.createElement('div');
+                div.className = "flex items-center gap-2 bg-slate-900/70 p-2 rounded-xl border border-slate-800";
+
+                // Options for grammage select
+                const optionsHtml = availableGrams.map(g => 
+                    `<option value="${g}" ${row.gram === g ? 'selected' : ''}>${g} gram</option>`
+                ).join('');
+
+                div.innerHTML = `
+                    <div class="w-1/3">
+                        <label class="block text-[9px] text-slate-400 mb-0.5 pl-1">Gramasi #${index + 1}</label>
+                        <select onchange="updateRowData(${row.id}, 'gram', this.value)" class="w-full glass-input rounded-lg px-2 py-2 text-xs font-semibold text-cyan-300">
+                            ${optionsHtml}
+                        </select>
+                    </div>
+                    <div class="flex-1">
+                        <label class="block text-[9px] text-slate-400 mb-0.5 pl-1">Jumlah Finish Good (Karton)</label>
+                        <input type="number" step="any" min="0" value="${row.cartons}" oninput="updateRowData(${row.id}, 'cartons', this.value)" placeholder="Contoh: 1500" class="w-full glass-input rounded-lg px-3 py-2 text-xs font-bold text-white">
+                    </div>
+                    ${state.rows.length > 1 ? `
+                        <button type="button" onclick="removeGrammageRow(${row.id})" class="mt-3.5 p-2 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 transition">
+                            <i data-lucide="x" class="w-4 h-4"></i>
+                        </button>
+                    ` : ''}
+                `;
+                container.appendChild(div);
+            });
+            lucide.createIcons();
+        }
+
+        // =========================================================================
+        // 5. CORE CALCULATION ENGINE & EFFICIENCY ANALYSIS
+        // =========================================================================
+        let latestResult = null;
+
+        function calculateAll() {
+            const variantData = IFM_STANDARDS[state.type].variants[state.variant];
+            const lokalRatio = state.potatoLokalPct / 100;
+            const importRatio = 1 - lokalRatio;
+
+            let totalCartons = 0;
+            let stdBumbu = 0;
+            let stdMinyak = 0;
+            let stdKentangLokal = 0;
+            let stdKentangImport = 0;
+            let breakdownItems = [];
+
+            state.rows.forEach(row => {
+                const ctn = parseFloat(row.cartons) || 0;
+                const g = row.gram;
+
+                const fBumbu = variantData.bumbu[g] || 0;
+                const fMinyak = variantData.minyak[g] || 0;
+                const fKentangLokal = variantData.kentang_lokal[g] || 0;
+                const fKentangImport = variantData.kentang_import[g] || 0;
+
+                const rowBumbu = ctn * fBumbu;
+                const rowMinyak = ctn * fMinyak;
+                const rowKentangL = (ctn * fKentangLokal) * lokalRatio;
+                const rowKentangI = (ctn * fKentangImport) * importRatio;
+
+                totalCartons += ctn;
+                stdBumbu += rowBumbu;
+                stdMinyak += rowMinyak;
+                stdKentangLokal += rowKentangL;
+                stdKentangImport += rowKentangI;
+
+                if (ctn > 0) {
+                    breakdownItems.push({
+                        gram: g,
+                        cartons: ctn,
+                        bumbu: rowBumbu,
+                        minyak: rowMinyak,
+                        kentang: rowKentangL + rowKentangI
+                    });
+                }
+            });
+
+            const stdKentangTotal = stdKentangLokal + stdKentangImport;
+
+            // Update UI Standar
+            document.getElementById('total-cartons-display').textContent = formatNumber(totalCartons, 0);
+            document.getElementById('std-bumbu-val').innerHTML = `${formatNumber(stdBumbu, 3)} <span class="text-[10px] font-sans font-normal text-slate-400">kg</span>`;
+            document.getElementById('std-minyak-val').innerHTML = `${formatNumber(stdMinyak, 3)} <span class="text-[10px] font-sans font-normal text-slate-400">kg</span>`;
+            document.getElementById('std-kentang-val').innerHTML = `${formatNumber(stdKentangTotal, 3)} <span class="text-[10px] font-sans font-normal text-slate-400">kg</span>`;
+            document.getElementById('std-kentang-detail').textContent = `Lokal: ${formatNumber(stdKentangLokal, 2)} kg | Import: ${formatNumber(stdKentangImport, 2)} kg`;
+
+            // Update Breakdown List
+            const breakdownBox = document.getElementById('breakdown-box');
+            const breakdownList = document.getElementById('breakdown-list');
+            if (breakdownItems.length > 0) {
+                breakdownBox.classList.remove('hidden');
+                breakdownList.innerHTML = breakdownItems.map(item => `
+                    <div class="flex justify-between items-center bg-slate-900/50 px-2.5 py-1.5 rounded-lg border border-slate-800/60">
+                        <span class="text-cyan-300 font-semibold">${item.gram}g <span class="text-slate-400 font-normal">(${formatNumber(item.cartons, 0)} ktn)</span></span>
+                        <span class="text-slate-300">Bmb: <b>${formatNumber(item.bumbu, 2)}</b> | Myk: <b>${formatNumber(item.minyak, 2)}</b> | Ktg: <b>${formatNumber(item.kentang, 2)}</b></span>
+                    </div>
+                `).join('');
+            } else {
+                breakdownBox.classList.add('hidden');
+            }
+
+            // Aktual Inputs
+            const loop1Val = document.getElementById('act-bumbu-loop1').value;
+            const loop2Val = document.getElementById('act-bumbu-loop2').value;
+            const minyakVal = document.getElementById('act-minyak').value;
+            const kentangVal = document.getElementById('act-kentang').value;
+
+            const hasBumbuInput = loop1Val !== '' || loop2Val !== '';
+            const actBumbuLoop1 = parseFloat(loop1Val) || 0;
+            const actBumbuLoop2 = parseFloat(loop2Val) || 0;
+            const actBumbuTotal = actBumbuLoop1 + actBumbuLoop2;
+
+            document.getElementById('act-bumbu-total').textContent = formatNumber(actBumbuTotal, 3);
+
+            const hasMinyakInput = minyakVal !== '';
+            const actMinyak = parseFloat(minyakVal) || 0;
+
+            const hasKentangInput = kentangVal !== '';
+            const actKentang = parseFloat(kentangVal) || 0;
+
+            // Evaluate Efficiency (Aktual - Standar)
+            // Positif (+) = BOROS (Aktual > Standar)
+            // Negatif (-) atau 0 = EFISIEN / HEMAT (Aktual <= Standar)
+            const diffBumbu = actBumbuTotal - stdBumbu;
+            const diffMinyak = actMinyak - stdMinyak;
+            const diffKentang = actKentang - stdKentangTotal;
+
+            updateEfficiencyBadge('eff-bumbu-badge', diffBumbu, stdBumbu, hasBumbuInput, true);
+            updateEfficiencyBadge('eff-minyak-badge', diffMinyak, stdMinyak, hasMinyakInput, false);
+            updateEfficiencyBadge('eff-kentang-badge', diffKentang, stdKentangTotal, hasKentangInput, false);
+
+            // Store snapshot in memory
+            latestResult = {
+                type: IFM_STANDARDS[state.type].name,
+                variantCode: variantData.code,
+                variantName: variantData.name,
+                potatoMode: state.potatoMode,
+                potatoLokalPct: state.potatoLokalPct,
+                items: breakdownItems,
+                totalCartons,
+                std: {
+                    bumbu: stdBumbu,
+                    minyak: stdMinyak,
+                    kentang: stdKentangTotal,
+                    kentangLokal: stdKentangLokal,
+                    kentangImport: stdKentangImport
+                },
+                act: {
+                    hasBumbu: hasBumbuInput,
+                    bumbuLoop1: actBumbuLoop1,
+                    bumbuLoop2: actBumbuLoop2,
+                    bumbuTotal: actBumbuTotal,
+                    hasMinyak: hasMinyakInput,
+                    minyak: actMinyak,
+                    hasKentang: hasKentangInput,
+                    kentang: actKentang
+                },
+                diff: {
+                    bumbu: hasBumbuInput ? diffBumbu : 0,
+                    minyak: hasMinyakInput ? diffMinyak : 0,
+                    kentang: hasKentangInput ? diffKentang : 0
+                }
+            };
+        }
+
+        function updateEfficiencyBadge(elementId, diff, stdVal, hasInput, isInline) {
+            const el = document.getElementById(elementId);
+            if (!hasInput || stdVal === 0) {
+                el.className = isInline ? "font-semibold text-slate-500" : "text-[10px] font-medium text-slate-500 leading-tight";
+                el.textContent = isInline ? "Menunggu input aktual..." : "Selisih: -";
+                return;
+            }
+
+            const pct = ((diff / stdVal) * 100).toFixed(2);
+            const sign = diff > 0 ? "+" : "";
+            
+            if (diff > 0.001) {
+                // BOROS
+                el.className = isInline 
+                    ? "font-bold text-rose-400 flex items-center gap-1" 
+                    : "text-[10px] font-bold text-rose-400 leading-tight";
+                el.innerHTML = `BOROS ${sign}${formatNumber(diff, 2)} kg (${sign}${pct}%)`;
+            } else {
+                // HEMAT / EFISIEN
+                el.className = isInline 
+                    ? "font-bold text-emerald-400 flex items-center gap-1" 
+                    : "text-[10px] font-bold text-emerald-400 leading-tight";
+                el.innerHTML = `EFISIEN ${sign}${formatNumber(diff, 2)} kg (${sign}${pct}%)`;
+            }
+        }
+
+        // =========================================================================
+        // 6. SAVE DATA, HISTORY & WHATSAPP SHARE
+        // =========================================================================
+        function saveCalculation() {
+            if (!latestResult || latestResult.totalCartons <= 0) {
+                showToast("Masukkan jumlah karton terlebih dahulu!", "amber");
+                return;
+            }
+
+            const shift = document.getElementById('prod-shift').value.trim() || "Reguler";
+            const pic = document.getElementById('prod-pic').value.trim() || "-";
+            const now = new Date();
+            const timestamp = now.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }) + 
+                              ' ' + now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+
+            const record = {
+                id: Date.now(),
+                timestamp,
+                shift,
+                pic,
+                ...latestResult
+            };
+
+            state.history.unshift(record);
+            localStorage.setItem('ifm_prod_history_v1', JSON.stringify(state.history));
+            updateHistoryBadge();
+            showToast("Data produksi berhasil disimpan!", "emerald");
+        }
+
+        function loadHistoryFromStorage() {
+            try {
+                const raw = localStorage.getItem('ifm_prod_history_v1');
+                if (raw) {
+                    state.history = JSON.parse(raw);
+                }
+            } catch (e) {
+                state.history = [];
+            }
+            updateHistoryBadge();
+        }
+
+        function updateHistoryBadge() {
+            document.getElementById('history-badge').textContent = state.history.length;
+        }
+
+        function renderHistory() {
+            const listEl = document.getElementById('history-list');
+            
+            // Update Recap Totals
+            let totKtn = 0, totDiffBumbu = 0, totDiffMinyak = 0, totDiffKentang = 0;
+            state.history.forEach(item => {
+                totKtn += item.totalCartons;
+                totDiffBumbu += item.diff.bumbu;
+                totDiffMinyak += item.diff.minyak;
+                totDiffKentang += item.diff.kentang;
+            });
+
+            document.getElementById('recap-cartons').textContent = `${formatNumber(totKtn, 0)} Ktn`;
+            formatRecapDiff('recap-bumbu-diff', totDiffBumbu);
+            formatRecapDiff('recap-minyak-diff', totDiffMinyak);
+            formatRecapDiff('recap-kentang-diff', totDiffKentang);
+
+            if (state.history.length === 0) {
+                listEl.innerHTML = `
+                    <div class="glass-panel rounded-2xl p-8 text-center space-y-2">
+                        <i data-lucide="folder-open" class="w-8 h-8 text-slate-600 mx-auto"></i>
+                        <div class="text-xs font-semibold text-slate-400">Belum ada riwayat tersimpan</div>
+                        <p class="text-[11px] text-slate-500">Hitung produksi lalu klik "Simpan Data" untuk merekam laporan.</p>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            listEl.innerHTML = state.history.map(item => {
+                const gramSummary = item.items.map(i => `${i.gram}g (${i.cartons} ktn)`).join(', ');
+                return `
+                    <div class="glass-panel rounded-2xl p-3.5 space-y-2.5 border-slate-800">
+                        <div class="flex justify-between items-start border-b border-slate-800 pb-2">
+                            <div>
+                                <div class="flex items-center gap-1.5">
+                                    <span class="px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 font-display font-bold text-[10px]">${item.type}</span>
+                                    <span class="text-xs font-bold text-white">${item.variantName}</span>
+                                </div>
+                                <div class="text-[10px] text-slate-400 mt-0.5">${item.timestamp} • ${item.shift} (${item.pic})</div>
+                            </div>
+                            <div class="flex items-center gap-1">
+                                <button onclick="shareRecordToWA(${item.id})" title="Share WhatsApp" class="p-1.5 rounded-lg bg-emerald-500/15 text-emerald-400 hover:bg-emerald-500/25">
+                                    <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+                                </button>
+                                <button onclick="confirmDeleteRecord(${item.id})" title="Hapus" class="p-1.5 rounded-lg bg-rose-500/15 text-rose-400 hover:bg-rose-500/25">
+                                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="text-[11px] text-slate-300">
+                            <span class="text-slate-400">Output:</span> <b>${formatNumber(item.totalCartons, 0)} Ktn</b> [${gramSummary}]
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-1.5 text-[10px] bg-slate-900/80 p-2 rounded-xl border border-slate-800/80">
+                            <div>
+                                <div class="text-slate-400">Bumbu (L1+L2)</div>
+                                <div class="font-semibold text-amber-400">Std: ${formatNumber(item.std.bumbu, 2)}</div>
+                                <div class="text-slate-300">Akt: ${item.act.hasBumbu ? formatNumber(item.act.bumbuTotal, 2) : '-'}</div>
+                            </div>
+                            <div>
+                                <div class="text-slate-400">Minyak</div>
+                                <div class="font-semibold text-cyan-400">Std: ${formatNumber(item.std.minyak, 2)}</div>
+                                <div class="text-slate-300">Akt: ${item.act.hasMinyak ? formatNumber(item.act.minyak, 2) : '-'}</div>
+                            </div>
+                            <div>
+                                <div class="text-slate-400">Kentang</div>
+                                <div class="font-semibold text-emerald-400">Std: ${formatNumber(item.std.kentang, 2)}</div>
+                                <div class="text-slate-300">Akt: ${item.act.hasKentang ? formatNumber(item.act.kentang, 2) : '-'}</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function formatRecapDiff(elId, val) {
+            const el = document.getElementById(elId);
+            const sign = val > 0 ? '+' : '';
+            el.textContent = `${sign}${formatNumber(val, 2)} kg`;
+            if (val > 0.01) {
+                el.className = "font-display font-bold text-sm text-rose-400 mt-0.5";
+            } else if (val < -0.01) {
+                el.className = "font-display font-bold text-sm text-emerald-400 mt-0.5";
+            } else {
+                el.className = "font-display font-bold text-sm text-slate-300 mt-0.5";
+            }
+        }
+
+        // WhatsApp Formatter & Launcher
+        function buildWAMessage(data, shift, pic, timestamp) {
+            const gramLines = data.items.map(i => `  • ${i.gram}g : ${formatNumber(i.cartons, 0)} ktn`).join('\n');
+            
+            const formatStatus = (diff, std, hasAct) => {
+                if (!hasAct || std === 0) return "Belum diinput";
+                const sign = diff > 0 ? "+" : "";
+                const pct = ((diff / std) * 100).toFixed(2);
+                const label = diff > 0.001 ? "BOROS 🔴" : "EFISIEN 🟢";
+                return `${label} (${sign}${formatNumber(diff, 2)} kg / ${sign}${pct}%)`;
+            };
+
+            const potText = data.potatoMode === 'mix' 
+                ? `Mix (${data.potatoLokalPct}% Lokal / ${100 - data.potatoLokalPct}% Import)`
+                : (data.potatoMode === 'lokal' ? '100% Lokal' : '100% Import');
+
+            return `*LAPORAN PRODUKSI & RM - PT. INDOFOOD FORTUNA MAKMUR (IFM)*
+📅 Waktu: ${timestamp}
+🏭 Shift/Line: ${shift} | PIC: ${pic}
+----------------------------------
+📦 *SPESIFIKASI PRODUK*
+• Tipe: *${data.type}*
+• Varian: *${data.variantName}*
+• Kentang: ${potText}
+• Rincian Output:
+${gramLines}
+• *Total Output: ${formatNumber(data.totalCartons, 0)} Karton*
+----------------------------------
+📊 *STANDAR vs AKTUAL PEMAKAIAN*
+
+1️⃣ *BUMBU SEASONING*
+• Standar: ${formatNumber(data.std.bumbu, 3)} kg
+• Aktual Total: ${data.act.hasBumbu ? formatNumber(data.act.bumbuTotal, 3) + ' kg' : '-'}
+  - Loop 1: ${formatNumber(data.act.bumbuLoop1, 3)} kg
+  - Loop 2: ${formatNumber(data.act.bumbuLoop2, 3)} kg
+• Status: *${formatStatus(data.diff.bumbu, data.std.bumbu, data.act.hasBumbu)}*
+
+2️⃣ *MINYAK GORENG*
+• Standar: ${formatNumber(data.std.minyak, 3)} kg
+• Aktual: ${data.act.hasMinyak ? formatNumber(data.act.minyak, 3) + ' kg' : '-'}
+• Status: *${formatStatus(data.diff.minyak, data.std.minyak, data.act.hasMinyak)}*
+
+3️⃣ *KENTANG (RAW POTATO)*
+• Standar: ${formatNumber(data.std.kentang, 3)} kg (Lokal: ${formatNumber(data.std.kentangLokal, 2)} | Imp: ${formatNumber(data.std.kentangImport, 2)})
+• Aktual: ${data.act.hasKentang ? formatNumber(data.act.kentang, 3) + ' kg' : '-'}
+• Status: *${formatStatus(data.diff.kentang, data.std.kentang, data.act.hasKentang)}*
+----------------------------------
+_Generated by IFM Smart Production System_`;
+        }
+
+        function shareCurrentToWA() {
+            if (!latestResult || latestResult.totalCartons <= 0) {
+                showToast("Isi data produksi terlebih dahulu!", "amber");
+                return;
+            }
+            const shift = document.getElementById('prod-shift').value.trim() || "Reguler";
+            const pic = document.getElementById('prod-pic').value.trim() || "-";
+            const now = new Date().toLocaleString('id-ID');
+            const msg = buildWAMessage(latestResult, shift, pic, now);
+            openWhatsApp(msg);
+        }
+
+        function shareRecordToWA(id) {
+            const record = state.history.find(h => h.id === id);
+            if (!record) return;
+            const msg = buildWAMessage(record, record.shift, record.pic, record.timestamp);
+            openWhatsApp(msg);
+        }
+
+        function shareRecapToWA() {
+            if (state.history.length === 0) {
+                showToast("Belum ada data riwayat untuk dibagikan!", "amber");
+                return;
+            }
+            let totKtn = 0, stdB = 0, actB = 0, stdM = 0, actM = 0, stdK = 0, actK = 0;
+            const lines = state.history.map((h, idx) => {
+                totKtn += h.totalCartons;
+                stdB += h.std.bumbu; actB += h.act.bumbuTotal;
+                stdM += h.std.minyak; actM += h.act.minyak;
+                stdK += h.std.kentang; actK += h.act.kentang;
+                return `${idx + 1}. [${h.type}-${h.variantCode}] ${formatNumber(h.totalCartons, 0)} Ktn (${h.shift})`;
+            }).join('\n');
+
+            const msg = `*REKAP GABUNGAN PRODUKSI IFM*
+Total Sesi: ${state.history.length} Laporan
+Total Finish Good: *${formatNumber(totKtn, 0)} Karton*
+----------------------------------
+📋 *DAFTAR PRODUKSI:*
+${lines}
+----------------------------------
+📊 *AKUMULASI PEMAKAIAN:*
+• Bumbu: Std ${formatNumber(stdB, 2)} kg | Akt ${formatNumber(actB, 2)} kg (Selisih: ${(actB - stdB >= 0 ? '+' : '') + formatNumber(actB - stdB, 2)} kg)
+• Minyak: Std ${formatNumber(stdM, 2)} kg | Akt ${formatNumber(actM, 2)} kg (Selisih: ${(actM - stdM >= 0 ? '+' : '') + formatNumber(actM - stdM, 2)} kg)
+• Kentang: Std ${formatNumber(stdK, 2)} kg | Akt ${formatNumber(actK, 2)} kg (Selisih: ${(actK - stdK >= 0 ? '+' : '') + formatNumber(actK - stdK, 2)} kg)
+----------------------------------
+_IFM Smart Production OS_`;
+            openWhatsApp(msg);
+        }
+
+        function openWhatsApp(text) {
+            const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
+            window.open(url, '_blank');
+        }
+
+        // =========================================================================
+        // 7. UTILITIES (FORMATTER, TOAST, MODAL, RESET)
+        // =========================================================================
+        function formatNumber(num, decimals = 2) {
+            if (isNaN(num) || num === null) return "0";
+            return Number(num).toLocaleString('id-ID', {
+                minimumFractionDigits: decimals,
+                maximumFractionDigits: decimals
+            });
+        }
+
+        function resetCurrentForm() {
+            document.getElementById('act-bumbu-loop1').value = '';
+            document.getElementById('act-bumbu-loop2').value = '';
+            document.getElementById('act-minyak').value = '';
+            document.getElementById('act-kentang').value = '';
+            resetRowsForCurrentVariant();
+            calculateAll();
+            showToast("Form berhasil di-reset", "cyan");
+        }
+
+        function showToast(message, color = "emerald") {
+            const toast = document.getElementById('toast');
+            const msgEl = document.getElementById('toast-msg');
+            const iconEl = document.getElementById('toast-icon');
+
+            msgEl.textContent = message;
+            iconEl.className = `w-4 h-4 text-${color}-400`;
+            
+            toast.classList.remove('opacity-0', 'translate-y-4');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-4');
+                toast.classList.remove('opacity-100', 'translate-y-0');
+            }, 2500);
+        }
+
+        let pendingDeleteAction = null;
+
+        function confirmDeleteRecord(id) {
+            document.getElementById('confirm-text').textContent = "Hapus catatan produksi ini dari riwayat?";
+            pendingDeleteAction = () => {
+                state.history = state.history.filter(h => h.id !== id);
+                localStorage.setItem('ifm_prod_history_v1', JSON.stringify(state.history));
+                updateHistoryBadge();
+                renderHistory();
+                showToast("Catatan dihapus", "rose");
+            };
+            openConfirmModal();
+        }
+
+        function clearAllHistory() {
+            if (state.history.length === 0) return;
+            document.getElementById('confirm-text').textContent = "Hapus SEMUA riwayat data tersimpan secara permanen?";
+            pendingDeleteAction = () => {
+                state.history = [];
+                localStorage.removeItem('ifm_prod_history_v1');
+                updateHistoryBadge();
+                renderHistory();
+                showToast("Semua riwayat dibersihkan", "rose");
+            };
+            openConfirmModal();
+        }
+
+        function openConfirmModal() {
+            const modal = document.getElementById('confirm-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.getElementById('confirm-yes-btn').onclick = () => {
+                if (pendingDeleteAction) pendingDeleteAction();
+                closeConfirmModal();
+            };
+        }
+
+        function closeConfirmModal() {
+            const modal = document.getElementById('confirm-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+    </script>
+</body>
+</html>
